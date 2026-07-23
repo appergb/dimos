@@ -26,7 +26,7 @@ import pytest
 from dimos.core.global_config import GlobalConfig
 from dimos.msgs.geometry_msgs.PoseStamped import PoseStamped
 from dimos.robot.unitree.go2 import connection as go2_conn
-from dimos.robot.unitree.go2.connection import ConnectionConfig, GO2Connection
+from dimos.robot.unitree.go2.connection import ConnectionConfig, GO2Connection, ReplayConnection
 
 
 @pytest.fixture
@@ -53,6 +53,17 @@ def test_connection_config_aes_key_defaults_from_global_config() -> None:
     """ConnectionConfig.aes_128_key defaults from GlobalConfig.unitree_aes_128_key."""
     g = GlobalConfig(robot_ip="127.0.0.1", unitree_aes_128_key="dd" * 16)
     assert ConnectionConfig(g=g).aes_128_key == "dd" * 16
+
+
+def test_replay_connection_stop_disposes_registered_resources() -> None:
+    connection = ReplayConnection()
+    disposable = MagicMock()
+    connection.register_disposable(disposable)
+
+    connection.stop()
+    connection.stop()
+
+    disposable.dispose.assert_called_once_with()
 
 
 def test_odom_to_tf_unprefixed_by_default() -> None:
